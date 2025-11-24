@@ -1,0 +1,157 @@
+  SET 3
+Q1
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Client {
+    char name[50];
+    struct Client* next;
+};
+int myStrCmp(char* a, char* b) {
+    int i = 0;
+    while (a[i] != '\0' && b[i] != '\0') {
+        if (a[i] != b[i]) return 0;
+        i++;
+    }
+    return a[i] == b[i];
+}
+void myStrCpy(char* dest, char* src) {
+    int i = 0;
+    while (src[i] != '\0') {
+        dest[i] = src[i];
+        i++;
+    }
+    dest[i] = '\0';
+}
+struct Client* addClient(struct Client* head, char* name) {
+    struct Client* newClient = (struct Client*)malloc(sizeof(struct Client));
+    myStrCpy(newClient->name, name);
+    newClient->next = head;
+    return newClient;
+}
+struct Client* removeClient(struct Client* head, char* name) {
+    struct Client* temp = head;
+    struct Client* prev = 0;
+    while (temp) {
+        if (myStrCmp(temp->name, name)) {
+            if (prev) prev->next = temp->next;
+            else head = temp->next;
+            free(temp);
+            return head;
+        }
+        prev = temp;
+        temp = temp->next;
+    }
+    return head;
+}
+void printClients(struct Client* head) {
+    struct Client* temp = head;
+    while (temp) {
+        int i = 0;
+        while (temp->name[i] != '\0') {
+            putchar(temp->name[i]);
+            i++;
+        }
+        putchar('\n');
+        temp = temp->next;
+    }
+}
+
+int main() {
+    struct Client* clients = 0;
+    clients = addClient(clients, "Alice");
+    clients = addClient(clients, "Bob");
+    clients = addClient(clients, "Charlie");
+    printClients(clients);
+    clients = removeClient(clients, "Bob");
+    printClients(clients);
+    return 0;
+}
+
+
+
+
+Q2
+
+#include <stdio.h>
+#include <stdlib.h>
+#define SIZE 5  // Maximum size of the queue
+struct CircularQueue {
+    int items[SIZE];
+    int front;
+    int rear;
+};
+void initQueue(struct CircularQueue* q) {
+    q->front = -1;
+    q->rear = -1;
+}
+int isEmpty(struct CircularQueue* q) {
+    return q->front == -1;
+}
+int isFull(struct CircularQueue* q) {
+    return ((q->rear + 1) % SIZE) == q->front;
+}
+void enqueue(struct CircularQueue* q, int value) {
+    if (isFull(q)) {
+        printf("Queue is full!\n");
+        return;
+    }
+    if (isEmpty(q)) {
+        q->front = 0;
+    }
+    q->rear = (q->rear + 1) % SIZE;
+    q->items[q->rear] = value;
+    printf("Enqueued %d\n", value);
+}
+int dequeue(struct CircularQueue* q) {
+    if (isEmpty(q)) {
+        printf("Queue is empty!\n");
+        return -1;
+    }
+    int value = q->items[q->front];
+    if (q->front == q->rear) {
+        q->front = q->rear = -1;  // Queue becomes empty
+    } else {
+        q->front = (q->front + 1) % SIZE;
+    }
+    return value;
+}
+int peek(struct CircularQueue* q) {
+    if (isEmpty(q)) {
+        printf("Queue is empty!\n");
+        return -1;
+    }
+    return q->items[q->front];
+}
+void display(struct CircularQueue* q) {
+    if (isEmpty(q)) {
+        printf("Queue is empty!\n");
+        return;
+    }
+    printf("Queue elements: ");
+    int i = q->front;
+    while (1) {
+        printf("%d ", q->items[i]);
+        if (i == q->rear) break;
+        i = (i + 1) % SIZE;
+    }
+    printf("\n");
+}
+int main() {
+    struct CircularQueue q;
+    initQueue(&q);
+    enqueue(&q, 10);
+    enqueue(&q, 20);
+    enqueue(&q, 30);
+    enqueue(&q, 40);
+    enqueue(&q, 50); // Queue is full now
+    display(&q);
+    printf("Dequeued: %d\n", dequeue(&q));
+    printf("Dequeued: %d\n", dequeue(&q));
+    display(&q);
+    enqueue(&q, 60);
+    enqueue(&q, 70);
+    display(&q);
+    printf("Front element: %d\n", peek(&q));
+    return 0;
+}

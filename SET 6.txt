@@ -1,0 +1,124 @@
+SET 6
+Q1
+#include <stdio.h>
+#include <string.h>
+struct Employee {
+    int id;
+    char name[50];
+};
+int main() {
+    struct Employee employees[100];
+    int count = 0, choice, id, i;
+    char name[50];
+    while(1) {
+        printf("\n1.Add Employee 2.Remove Employee 3.Show Employees 4.Exit\nChoice: ");
+        scanf("%d", &choice);
+        getchar();
+        if(choice == 1) {
+            if(count >= 100) { printf("Employee list full\n"); continue; }
+            printf("Enter ID: ");
+            scanf("%d", &id);
+            getchar();
+            printf("Enter Name: ");
+            fgets(name, sizeof(name), stdin);
+            name[strcspn(name, "\n")] = 0;
+            employees[count].id = id;
+            strcpy(employees[count].name, name);
+            count++;
+        } else if(choice == 2) {
+            printf("Enter ID to remove: ");
+            scanf("%d", &id);
+            for(i=0;i<count;i++) {
+                if(employees[i].id == id) {
+                    for(int j=i;j<count-1;j++)
+                        employees[j] = employees[j+1];
+                    count--;
+                    break;
+                }
+            }
+        } else if(choice == 3) {
+            if(count == 0) { printf("No employees\n"); continue; }
+            printf("Employee List:\n");
+            for(i=0;i<count;i++)
+                printf("ID: %d, Name: %s\n", employees[i].id, employees[i].name);
+        } else if(choice == 4) break;
+        else printf("Invalid choice\n");
+    }
+}
+
+
+
+
+
+
+
+
+Q2
+
+#include <stdio.h>
+#include <stdlib.h>
+struct Node {
+    int data;
+    struct Node* next;
+};
+struct Node* newNode(int d){
+    struct Node* n = malloc(sizeof(struct Node));
+    n->data = d;
+    n->next = NULL;
+    return n;
+}
+void insertBeginning(struct Node** head, int d){
+    struct Node* n = newNode(d);
+    n->next = *head;
+    *head = n;
+}
+void insertEnd(struct Node** head, int d){
+    struct Node* n = newNode(d);
+    if(!*head){ *head = n; return; }
+    struct Node* temp = *head;
+    while(temp->next) temp = temp->next;
+    temp->next = n;
+}
+void insertMiddle(struct Node** head, int d){
+    struct Node* n = newNode(d);
+    if(!*head){ *head = n; return; }
+    struct Node* slow = *head;
+    struct Node* fast = (*head)->next;
+    while(fast && fast->next){ slow = slow->next; fast = fast->next->next; }
+    n->next = slow->next;
+    slow->next = n;
+}
+void sortList(struct Node* head){
+    for(struct Node* i = head; i; i=i->next)
+        for(struct Node* j=i->next; j; j=j->next)
+            if(i->data > j->data){
+                int t=i->data; i->data=j->data; j->data=t;
+            }
+}
+
+struct Node* search(struct Node* head, int d){
+    while(head){ if(head->data==d) return head; head=head->next; }
+    return NULL;
+}
+void deleteNode(struct Node** head, int d){
+    struct Node* temp = *head;
+    struct Node* prev = NULL;
+    while(temp && temp->data != d){ prev=temp; temp=temp->next; }
+    if(!temp) return;
+    if(!prev) *head=temp->next;
+    else prev->next=temp->next;
+    free(temp);
+}
+void printList(struct Node* head){
+    while(head){ printf("%d ", head->data); head=head->next; }
+    printf("\n");
+}
+int main(){
+    struct Node* head=NULL;
+    insertBeginning(&head,10);
+    insertEnd(&head,20);
+    insertMiddle(&head,30);
+    sortList(head);
+    if(search(head,20)) deleteNode(&head,20);
+    printList(head);
+}

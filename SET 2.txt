@@ -1,0 +1,53 @@
+SET 2
+Q1
+#include <stdio.h>
+int main() {
+    int n, i, j, min, temp, swaps = 0;
+    printf("Enter number of items: ");
+    scanf("%d", &n);
+    int arr[n];
+    for (i = 0; i < n; i++)
+        scanf("%d", &arr[i]);
+    for (i = 0; i < n - 1; i++) {
+        min = i;
+        for (j = i + 1; j < n; j++)
+            if (arr[j] < arr[min])
+                min = j;
+        if (min != i) {
+            temp = arr[i];
+            arr[i] = arr[min];
+            arr[min] = temp;
+            swaps++;
+        }
+    }
+    printf("Top 5 most expensive items:\n");
+    for (i = n - 1; i >= n - 5 && i >= 0; i--)
+      printf("%d\n", arr[i]);
+    printf("Total swaps: %d", swaps);
+    return 0;
+}
+
+
+Q2
+
+#include <stdio.h>
+int main() {
+    char arr[] = {'a','q','b','o','c','k','d','i','g'};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    char temp;
+    for(int i = 0; i < n-1; i++) {
+        for(int j = 0; j < n-i-1; j++) {
+            if(arr[j] > arr[j+1]) {
+                temp = arr[j];
+                arr[j] = arr[j+1];
+                arr[j+1] = temp;
+            }
+        }
+    }
+    printf("Sorted characters: ");
+    for(int i = 0; i < n; i++) {
+        printf("%c ", arr[i]);
+    }
+    printf("\n");
+    return 0;
+}

@@ -1,0 +1,117 @@
+SET 5
+Q1
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+struct Client {
+    char name[50];
+    struct Client* next;
+}
+void addClient(struct Client** head, char* name) {
+    struct Client* newClient = malloc(sizeof(struct Client));
+    strcpy(newClient->name, name);
+    newClient->next = *head;
+    *head = newClient;
+}
+void removeClient(struct Client** head, char* name) {
+    struct Client* temp = *head;
+    struct Client* prev = NULL;
+    while(temp && strcmp(temp->name, name) != 0) {
+        prev = temp;
+        temp = temp->next;
+    }
+    if(!temp) return;
+    if(!prev) *head = temp->next;
+    else prev->next = temp->next;
+    free(temp);
+}
+void displayClients(struct Client* head) {
+    if(!head) { printf("No clients\n"); return; }
+    while(head) {
+        printf("%s\n", head->name);
+        head = head->next;
+    }
+
+int main() {
+    struct Client* clients = NULL;
+    char name[50];
+    int choice;
+    while(1) {
+        printf("\n1.Add Client 2.Remove Client 3.Show Clients 4.Exit\nChoice: ");
+        scanf("%d", &choice);
+        getchar(); // consume newline
+        if(choice == 1) {
+            printf("Enter client name: ");
+            fgets(name, sizeof(name), stdin);
+            name[strcspn(name, "\n")] = 0;
+            addClient(&clients, name);
+        } else if(choice == 2) {
+            printf("Enter client name to remove: ");
+            fgets(name, sizeof(name), stdin);
+            name[strcspn(name, "\n")] = 0;
+            removeClient(&clients, name);
+        } else if(choice == 3) {
+            displayClients(clients);
+        } else if(choice == 4) {
+            break;
+        } else {
+            printf("Invalid choice\n");
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+Q2
+#include <stdio.h>
+#include <stdlib.h>
+struct Node {
+    int data;
+    struct Node* left;
+    struct Node* right;
+};
+struct Node* newNode(int data) {
+    struct Node* node = (struct Node*)malloc(sizeof(struct Node));
+    node->data = data;
+    node->left = node->right = NULL;
+    return node;
+}
+void inorder(struct Node* root) {
+    if(root) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
+}
+void preorder(struct Node* root) {
+    if(root) {
+        printf("%d ", root->data);
+        preorder(root->left);
+        preorder(root->right);
+    }
+}
+void postorder(struct Node* root) {
+    if(root) {
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d ", root->data);
+    }
+}
+int main() {
+    struct Node* root = newNode(1);
+    root->left = newNode(2);
+    root->right = newNode(3);
+    printf("Inorder: ");
+    inorder(root);
+    printf("\nPreorder: ");
+    preorder(root);
+    printf("\nPostorder: ");
+    postorder(root);
+    return 0;
+}
